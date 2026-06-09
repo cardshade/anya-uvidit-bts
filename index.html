@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Древнее Пророчество Бораленда</title>
+    
+    <!-- Подключаем внешнюю библиотеку для крутого фиолетового салюта (конфетти) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* --- ЭТАП 1: Живой космос и стили --- */
+        
+        body {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* Анимированный градиент: имитация дышащего пурпурного тумана */
+            background: linear-gradient(125deg, #11051c, #2e1045, #4a154b, #1a0826);
+            background-size: 400% 400%;
+            animation: gradientBreathe 15s ease infinite;
+            color: #f0e6ff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Анимация перелива тумана */
+        @keyframes gradientBreathe {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        /* Общий стиль для всех магических кнопок */
+        .magic-btn {
+            background: linear-gradient(45deg, #8a2be2, #4b0082);
+            color: #ffffff;
+            border: 2px solid #ba55d3;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 0 20px rgba(186, 85, 211, 0.6);
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+            margin-top: 20px;
+            display: inline-block;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 20px rgba(186, 85, 211, 0.6); }
+            50% { transform: scale(1.05); box-shadow: 0 0 35px rgba(186, 85, 211, 0.9); }
+            100% { transform: scale(1); box-shadow: 0 0 20px rgba(186, 85, 211, 0.6); }
+        }
+
+        .magic-btn:hover {
+            background: linear-gradient(45deg, #9400d3, #4b0082);
+            box-shadow: 0 0 40px rgba(186, 85, 211, 1);
+        }
+
+        /* Блок пророчества */
+        .prophecy-box {
+            display: none;
+            text-align: left;
+            line-height: 1.6;
+            font-size: 1.1rem;
+            background: rgba(20, 5, 35, 0.85); /* Чуть плотнее, чтобы читалось на живом фоне */
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(186, 85, 211, 0.4);
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Стилизация выводимого текста */
+        .text-output {
+            white-space: pre-line;
+            margin-bottom: 15px;
+        }
+
+        /* Скрываем интерактивные кнопки до нужного момента */
+        .next-btn-container {
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Главная кнопка старта -->
+        <button class="magic-btn" id="startBtn">Узнать свою судьбу</button>
+
+        <!-- Основной блок пророчества -->
+        <div class="prophecy-box" id="prophecyBox">
+            <div class="text-output" id="textOutput"></div>
+            <!-- Сюда будут подставляться интерактивные кнопки согласия -->
+            <div class="next-btn-container" id="nextBtnContainer">
+                <button class="magic-btn" id="nextBtn">Принять пророчество</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Фоновое аудио (скрытое) -->
+    <!-- ЗАМЕНА ССЫЛКИ: Замени 'audio.mp3' на прямую ссылку на музыку, если загрузишь её в гитхаб, или на любой URL -->
+    <audio id="bgMusic" src="audio.mp3" loop></audio>
+
+    <script>
+        /* --- ЭТАП 2: Логика пошаговой печати и интерактива --- */
+
+        // Массив с частями текста и уникальными текстами для кнопок подтверждения
+        const steps = [
+            {
+                text: `Древнее Пророчество Бораленда: Явление Избранной\n\n«Времена сменялись эпохами, звезды гасли и зажигались вновь, но в тайных хрониках Бораленда давно было предначертано: когда пурпурный туман окутает Бангкок, явится Она.\n\nАня. Та, чье имя шёпотом передавали ветра. Твоя миссия в прошлых жизнях — будь то спасение галактики от межзвездного коллапса или удержание неба над Землей — официально признана завершенной.\n\nИ пусть разум её отказывается верить, твердя, что это лишь искусный пранк, колесо судьбы уже совершило свой поворот. Билет в твоих руках, Избранная. Твоя миссия в прошлой жизни (вероятно, спасение галактики от межзвездного коллапса) официально зачтена. Час X близок.\n\nНо великий дар налагает и великую ответственность. Чтобы не нарушить баланс Вселенной, отныне ты обязана беспрекословно следовать Кодексу Семи Пурпурных Светил».\n\n💜 Кодекс Поведения Избранной в Бангкоке\n\n`,
+                btnText: "Открыть Кодекс Светил 📜"
+            },
+            {
+                text: `Правило №1. Лазерное сканирование Ким Намджуна.\nТы обязана смотреть на Намджуна так пристально и долго, чтобы его силуэт буквально выжегся на сетчатке твоих глаз. Твой взгляд должен работать как сканер: фиксируй ямочки на щеках, разворот плеч и харизму лидера. По возвращении домой ты обязана предоставить подробный ментальный 3D-отчет.\n\n`,
+                btnText: "Клянусь сканировать Джуна! 👁️"
+            },
+            {
+                text: `Правило №2. Гастрономический катарсис.\nВкушение местной еды в Бангкоке — не просто утоление голода, а священный ритуал. Ты должна попробовать всё: от каноничного Том Яма до стритфуда, острота которого заставит тебя плакать так же сильно, как первый аккорд Spring Day.\n\n`,
+                btnText: "Готова плакать под Том Ям 🥣"
+            },
+            {
+                text: `Правило №3. Режим «Губка Боб».\nНикаких мыслей в духе «О боже, я не верю, это сон!». Впитывай каждую секунду. Лови ушами каждый баритон Тэхёна, каждый крик Хосока, каждую высокую ноту Чимина, каждый воздушный поцелуй Джина и мяукание Мин Юнги . Собери децибелы стадиона и запри их в своем сердце.\n\n`,
+                btnText: "Впитать каждую секунду 🧽"
+            },
+            {
+                text: `Правило №4. Арми-Бомбочка как продолжение руки.\nТвой лайтстик — это твой магический посох. Синхронизация с океаном фанатов должна быть стопроцентной. Если все светят белым — ты светишь белым. Если все зажигают фиолетовый — ты горишь ярче всех.\n\n`,
+                btnText: "Зажечь фиолетовый океан! 🔮"
+            },
+            {
+                text: `Правило №5. Запрет на обмороки до финала.\nПадать в обморок от красоты парней разрешается строго после завершения концерта, на выходе со стадиона, чтобы не пропустить ни секунды шоу. Держись на чистом адреналине и тайском айс-ти.\n\n`,
+                btnText: "Держаться до финального аккорда! 🥤"
+            },
+            {
+                text: `Важное примечание Бораленда: Любое нарушение Кодекса карается тем, что Чонгук приснится не тебе, а твоей подруге (то есть мне). Так что не подводи Вселенную!`,
+                btnText: "Я принимаю условия Вселенной! ✨"
+            }
+        ];
+
+        let currentStep = 0;
+        let charIndex = 0;
+        const speed = 30; // Скорость печати букв
+
+        const startBtn = document.getElementById('startBtn');
+        const prophecyBox = document.getElementById('prophecyBox');
+        const textOutput = document.getElementById('textOutput');
+        const nextBtnContainer = document.getElementById('nextBtnContainer');
+        const nextBtn = document.getElementById('nextBtn');
+        const bgMusic = document.getElementById('bgMusic');
+
+        // Функция посимвольной печати текущего шага
+        function typeStep() {
+            let currentText = steps[currentStep].text;
+            
+            if (charIndex < currentText.length) {
+                textOutput.textContent += currentText.charAt(charIndex);
+                charIndex++;
+                setTimeout(typeStep, speed);
+                window.scrollTo(0, document.body.scrollHeight);
+            } else {
+                // Когда кусок текста дописан, меняем надпись на кнопке интерактива и показываем её
+                nextBtn.textContent = steps[currentStep].btnText;
+                nextBtnContainer.style.display = 'block';
+            }
+        }
+
+        // Клик по самой первой кнопке "Узнать свою судьбу"
+        startBtn.addEventListener('click', () => {
+            startBtn.style.display = 'none';
+            prophecyBox.style.display = 'block';
+            
+            // Запуск музыки (если файл audio.mp3 лежит в папке, она заиграет)
+            bgMusic.play().catch(error => {
+                console.log("Автовоспроизведение заблокировано браузером, но мы попробуем еще раз.");
+            });
+            
+            typeStep();
+        });
+
+        // Клик по интерактивным кнопкам согласия
+        nextBtn.addEventListener('click', () => {
+            nextBtnContainer.style.display = 'none'; // Скрываем кнопку согласия
+            charIndex = 0; // Сбрасываем счетчик символов для нового куска
+            
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                typeStep(); // Печатаем следующий шаг
+            } else {
+                // ФИНАЛЬНЫЙ БУМ: Если это был последний шаг, устраиваем праздничный фиолетовый салют!
+                triggerFinalCelebration();
+            }
+        });
+
+        // Функция запуска красивого фиолетового салюта (конфетти)
+        function triggerFinalCelebration() {
+            const duration = 5 * 1000; // Салют будет идти 5 секунд
+            const end = Date.now() + duration;
+
+            (function frame() {
+                // Запускаем конфетти с левого и правого края экрана
+                confetti({
+                    particleCount: 3,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0, y: 0.8 },
+                    colors: ['#8a2be2', '#ba55d3', '#4b0082', '#ffffff'] // Фиолетовые и белые цвета АРМИ
+                });
+                confetti({
+                    particleCount: 3,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1, y: 0.8 },
+                    colors: ['#8a2be2', '#ba55d3', '#4b0082', '#ffffff']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+    </script>
+</body>
+</html>
